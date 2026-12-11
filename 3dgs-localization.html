@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Map-based mobile robot localization using 3D Gaussian Splatting, visual feature matching, and wheel odometry.">
+  <title>Map-Based Localization Using 3D Gaussian Splatting · Christian Marowski</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aaaakshat/cm-web-fonts@latest/fonts.css">
+  <link rel="stylesheet" href="stylesheet.css?v=20261028-research-pages">
+  <style>
+    /* Local layout rules; the rest of the page uses the shared stylesheet. */
+    .localization-detail .localization-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+      margin: 1.1rem 0 1.4rem;
+    }
+    .localization-detail .localization-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .localization-detail .localization-matching {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+    .localization-detail .localization-grid figure,
+    .localization-detail .localization-demo {
+      margin: 0;
+      min-width: 0;
+    }
+    .localization-detail .localization-grid img,
+    .localization-detail .localization-demo img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .localization-detail .localization-views img {
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #111;
+    }
+    .localization-detail .localization-grid h4 { margin: 0 0 .45rem; }
+    .localization-detail figcaption {
+      margin-top: .45rem;
+      line-height: 1.4;
+    }
+    .localization-detail .localization-demo {
+      max-width: 640px;
+      margin: 1rem auto 1.4rem;
+    }
+    @media (max-width: 640px) {
+      .localization-detail .localization-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <h1 class="name">Christian Marowski</h1>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">About Me</a>
+        <a href="index.html#publications">Publications</a>
+        <a href="research.html" aria-current="page">Research</a>
+        <a href="cv.html">CV</a>
+      </nav>
+    </header>
+    <hr>
+
+    <article class="project-detail localization-detail">
+      <a class="project-back" href="research.html">← Back to Research</a>
+      <h2 class="project-heading">Map-Based Localization Using 3D Gaussian Splatting</h2>
+      <p class="project-label">Class Project · Robot Localization</p>
+      <p class="project-intro">Wheel odometry provides a continuous estimate of a mobile robot's pose, but errors accumulate as the robot moves. This project explores how a preconstructed 3D Gaussian Splatting (3DGS) map can be used to periodically correct these errors using the robot's onboard camera, without relying on an external tracking system for localization.</p>
+
+      <section class="story-section" aria-labelledby="map-title">
+        <h3 id="map-title">Simulation environment and map construction</h3>
+        <p>An E-puck robot navigates a forest environment in Webots. Images collected from the environment were used to construct a 3DGS map with Brush. The map can be rendered using gsplat to generate RGB and depth images from an estimated camera pose. Unlike a collection of fixed reference images, the map allows a reference view to be generated at the robot's current pose estimate.</p>
+      </section>
+
+      <section class="story-section" aria-labelledby="method-title">
+        <h3 id="method-title">Map-based pose correction</h3>
+        <p>The robot's wheel odometry supplies an initial pose estimate. A reference image is rendered from the 3DGS map at this estimate and compared with the RGB image captured by the robot. Differences between the two views arise when the estimated pose deviates from the robot's actual pose.</p>
+        <div class="localization-grid localization-views">
+          <figure>
+            <h4>1. Robot in the environment</h4>
+            <a href="website_images/robot_environment.png" target="_blank" rel="noopener noreferrer"><img src="website_images/robot_environment.png" alt="External view of the E-puck robot in the Webots forest" loading="lazy" width="645" height="459"></a>
+            <figcaption>Robot position in the simulated environment.</figcaption>
+          </figure>
+          <figure>
+            <h4>2. Observed RGB image</h4>
+            <a href="website_images/observed_rgb.png" target="_blank" rel="noopener noreferrer"><img src="website_images/observed_rgb.png" alt="Forest scene observed by the robot's onboard camera" loading="lazy" width="601" height="460"></a>
+            <figcaption>Camera observation from the robot's actual pose.</figcaption>
+          </figure>
+          <figure>
+            <h4>3. Rendered reference image</h4>
+            <a href="website_images/reference_render.png" target="_blank" rel="noopener noreferrer"><img src="website_images/reference_render.png" alt="Gaussian map view rendered from the odometry-estimated pose" loading="lazy" width="599" height="459"></a>
+            <figcaption>Reference view generated at the odometry-estimated pose.</figcaption>
+          </figure>
+        </div>
+        <p>Scale-Invariant Feature Transform (SIFT) is used to identify and match visual features between the observed and rendered images. Depth from the rendered view allows matched reference pixels to be back-projected into 3D map coordinates. The resulting 2D–3D correspondences are passed to a Perspective-n-Point (PnP) solver with RANSAC to estimate the camera pose and reject inconsistent matches.</p>
+        <div class="localization-grid localization-matching">
+          <figure>
+            <h4>4. SIFT feature matching</h4>
+            <a href="website_images/sift_matches.png" target="_blank" rel="noopener noreferrer"><img src="website_images/sift_matches.png" alt="Green lines connecting matched features in the observed and rendered images" loading="lazy" width="938" height="353"></a>
+            <figcaption>Correspondences between the observed and rendered views.</figcaption>
+          </figure>
+          <figure>
+            <h4>5. PnP pose estimation</h4>
+            <a href="website_images/pnp_points.png" target="_blank" rel="noopener noreferrer"><img src="website_images/pnp_points.png" alt="Feature point visualization for perspective-n-point pose estimation" loading="lazy" width="574" height="443"></a>
+            <figcaption>Feature point visualization used in the pose-estimation stage.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="story-section" aria-labelledby="integration-title">
+        <h3 id="integration-title">Closed-loop localization</h3>
+        <p>Wheel odometry propagates the robot's pose estimate between visual corrections. A correction is attempted every 50 simulation steps using the Gaussian map and a new camera observation. When a valid pose estimate is obtained, it provides an updated starting point for subsequent odometry estimates. This allows the robot to maintain continuous localization without rendering and matching images at every simulation step.</p>
+      </section>
+
+      <section class="story-section" aria-labelledby="comparison-title">
+        <h3 id="comparison-title">Localization demonstrations</h3>
+        <p>Three demonstrations illustrate the reference trajectory, odometry-only localization, and localization with periodic 3DGS-based corrections. The Webots global supervisor supplies ground truth for evaluation; its pose measurements are not used as localization input to the map-based method.</p>
+        <figure class="localization-demo">
+          <h4>Global supervisor reference</h4>
+          <img src="website_images/global_supervisor_run.gif" alt="Global supervisor reference run in the simulated forest" loading="lazy" decoding="async">
+          <figcaption>Reference run using Webots supervisor pose information.</figcaption>
+        </figure>
+        <div class="localization-grid localization-pair">
+          <figure>
+            <h4>Wheel odometry</h4>
+            <img src="website_images/odometry_vid.gif" alt="Wheel odometry localization demonstration" loading="lazy" decoding="async">
+            <figcaption>Localization without periodic visual correction.</figcaption>
+          </figure>
+          <figure>
+            <h4>3DGS map-based localization</h4>
+            <img src="website_images/3dgs_loc_run.gif" alt="Localization using wheel odometry with periodic Gaussian map corrections" loading="lazy" decoding="async">
+            <figcaption>Wheel odometry combined with map-based pose correction.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="story-section" aria-labelledby="limitations-title">
+        <h3 id="limitations-title">Limitations and future work</h3>
+        <p>The approach was evaluated in a single simulated environment and requires a previously constructed map. Reliable corrections depend on distinctive visual features and sufficient valid correspondences. Map rendering, feature matching, and pose estimation also introduce computational overhead relative to wheel odometry alone.</p>
+        <p>Future work includes evaluating the approach in more diverse simulated and physical environments, identifying conditions under which feature matching becomes unreliable, and comparing alternative feature matching and pose estimation methods.</p>
+      </section>
+    </article>
+  </div>
+</body>
+</html>
