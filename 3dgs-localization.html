@@ -10,27 +10,25 @@
   <style>
     .localization-detail .localization-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
       align-items: start;
       margin: 1rem 0 1.25rem;
     }
+    .localization-detail .localization-views {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     .localization-detail .localization-matching {
       grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
     }
-    .localization-detail .localization-pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     .localization-detail .localization-grid figure,
-    .localization-detail .localization-demo {
+    .localization-detail .localization-wide {
       margin: 0;
       min-width: 0;
     }
-    .localization-detail .localization-grid figure > a {
-      display: block;
-    }
+    .localization-detail figure > a { display: block; }
     .localization-detail .localization-grid img,
-    .localization-detail .localization-demo img {
+    .localization-detail .localization-wide img {
       display: block;
       width: 100%;
       max-width: 100%;
@@ -40,35 +38,24 @@
       aspect-ratio: 4 / 3;
       object-fit: cover;
     }
-    .localization-detail .localization-matching figure:first-child img {
-      aspect-ratio: 938 / 353;
-      object-fit: contain;
-    }
-    .localization-detail .localization-matching figure:last-child img {
-      aspect-ratio: 574 / 443;
-      object-fit: contain;
-    }
-    .localization-detail .localization-pair img {
+    .localization-detail .localization-baselines img {
       aspect-ratio: 16 / 9;
       object-fit: contain;
     }
     .localization-detail .localization-grid figcaption,
-    .localization-detail .localization-demo figcaption {
-      margin: .4rem 0 0;
+    .localization-detail .localization-wide figcaption {
+      margin: .45rem 0 0;
       text-align: center;
       font-size: .9em;
-      line-height: 1.3;
+      line-height: 1.4;
     }
-    .localization-detail .localization-demo {
-      max-width: 640px;
-      margin: 1rem auto;
+    .localization-detail .localization-wide {
+      max-width: 760px;
+      margin: 1rem auto 1.5rem;
     }
     @media (max-width: 640px) {
       .localization-detail .localization-grid {
         grid-template-columns: minmax(0, 1fr);
-      }
-      .localization-detail .localization-matching img {
-        max-width: 100%;
       }
     }
   </style>
@@ -90,70 +77,73 @@
       <a class="project-back" href="research.html">← Back to Research</a>
       <h2 class="project-heading">Map-Based Localization Using 3D Gaussian Splatting</h2>
       <p class="project-label">Class Project · Robot Localization</p>
-      <p class="project-intro">This project combines wheel odometry with a preconstructed 3D Gaussian Splatting (3DGS) map to periodically correct localization drift using the robot's onboard camera, without external tracking.</p>
+      <p class="project-intro">Wheel odometry provides continuous localization but accumulates error as a robot moves. This project uses a preconstructed 3D Gaussian Splatting (3DGS) map and an onboard camera to periodically correct odometry drift without external tracking.</p>
 
-      <section class="story-section" aria-labelledby="map-title">
-        <h3 id="map-title">Map construction</h3>
-        <p>A 3DGS map of a Webots forest environment was constructed using Brush. The map is rendered with gsplat to generate RGB and depth images at the E-puck robot's estimated pose.</p>
+      <section class="story-section" aria-labelledby="baseline-title">
+        <h3 id="baseline-title">Baseline demonstrations</h3>
+        <p>An E-puck robot navigates a waypoint route in Webots. The ground-truth baseline uses pose measurements from the global supervisor, while the noisy odometry baseline estimates its pose from wheel motion. Both use closed-loop navigation, but odometry error accumulates without an external correction.</p>
+        <div class="localization-grid localization-baselines">
+          <figure>
+            <img src="website_images/global_supervisor_run.gif" alt="Ground-truth navigation using the Webots global supervisor" loading="lazy" decoding="async">
+            <figcaption>Ground truth (global supervisor)</figcaption>
+          </figure>
+          <figure>
+            <img src="website_images/odometry_vid.gif" alt="Closed-loop navigation using noisy wheel odometry" loading="lazy" decoding="async">
+            <figcaption>Noisy wheel odometry</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="story-section" aria-labelledby="method-title">
-        <h3 id="method-title">Map-based pose correction</h3>
-        <p>Wheel odometry provides an initial pose estimate. A reference view is rendered from the map at this pose and matched against the robot's camera image.</p>
+        <h3 id="method-title">Open-loop visual localization</h3>
+        <p>A Gaussian map of the Webots environment was constructed using Brush and rendered with gsplat. The visual localization pipeline was first evaluated in open loop, estimating a corrected pose without feeding it back into navigation.</p>
+        <p>Given an initial pose estimate, the robot captures an RGB image and renders a reference RGB and depth image from the 3DGS map at the estimated pose.</p>
         <div class="localization-grid localization-views">
           <figure>
             <a href="website_images/robot_environment.png" target="_blank" rel="noopener noreferrer"><img src="website_images/robot_environment.png" alt="E-puck robot in the Webots forest" loading="lazy" width="645" height="459"></a>
-            <figcaption>1. Robot in Webots</figcaption>
+            <figcaption>1. Robot in the environment</figcaption>
           </figure>
           <figure>
-            <a href="website_images/observed_rgb.png" target="_blank" rel="noopener noreferrer"><img src="website_images/observed_rgb.png" alt="Forest scene observed by the onboard camera" loading="lazy" width="601" height="460"></a>
-            <figcaption>2. Observed image</figcaption>
+            <a href="website_images/observed_rgb.png" target="_blank" rel="noopener noreferrer"><img src="website_images/observed_rgb.png" alt="RGB observation from the robot's camera" loading="lazy" width="601" height="460"></a>
+            <figcaption>2. Observed RGB image</figcaption>
           </figure>
           <figure>
-            <a href="website_images/reference_render.png" target="_blank" rel="noopener noreferrer"><img src="website_images/reference_render.png" alt="Map view rendered at the odometry-estimated pose" loading="lazy" width="599" height="459"></a>
+            <a href="website_images/reference_render.png" target="_blank" rel="noopener noreferrer"><img src="website_images/reference_render.png" alt="3DGS reference rendered at the estimated pose" loading="lazy" width="599" height="459"></a>
             <figcaption>3. Rendered reference</figcaption>
           </figure>
         </div>
-        <p>SIFT matches features between the two images. Rendered depth maps the reference features to 3D coordinates, and Perspective-n-Point (PnP) with RANSAC estimates the camera pose from the resulting 2D–3D correspondences.</p>
+        <p>SIFT matches features between the observed and rendered images. Rendered depth is used to back-project reference features into 3D map coordinates. Perspective-n-Point (PnP) with RANSAC then estimates the camera pose from the 2D–3D correspondences.</p>
         <div class="localization-grid localization-matching">
           <figure>
-            <a href="website_images/sift_matches.png" target="_blank" rel="noopener noreferrer"><img src="website_images/sift_matches.png" alt="SIFT correspondences between observed and rendered images" loading="lazy" width="938" height="353"></a>
+            <a href="website_images/sift_matches.png" target="_blank" rel="noopener noreferrer"><img src="website_images/sift_matches.png" alt="SIFT feature matches between observed and rendered images" loading="lazy" width="938" height="353"></a>
             <figcaption>4. SIFT feature matching</figcaption>
           </figure>
           <figure>
-            <a href="website_images/pnp_points.png" target="_blank" rel="noopener noreferrer"><img src="website_images/pnp_points.png" alt="Feature points for PnP pose estimation" loading="lazy" width="574" height="443"></a>
+            <a href="website_images/pnp_points.png" target="_blank" rel="noopener noreferrer"><img src="website_images/pnp_points.png" alt="Feature correspondences for PnP pose estimation" loading="lazy" width="574" height="443"></a>
             <figcaption>5. PnP pose estimation</figcaption>
           </figure>
         </div>
       </section>
 
       <section class="story-section" aria-labelledby="integration-title">
-        <h3 id="integration-title">Closed-loop localization</h3>
-        <p>Wheel odometry runs continuously, with a visual correction attempted every 50 simulation steps. Successful corrections update the pose from which subsequent odometry is propagated.</p>
-      </section>
-
-      <section class="story-section" aria-labelledby="comparison-title">
-        <h3 id="comparison-title">Localization demonstrations</h3>
-        <p>The Webots global supervisor provides a ground-truth reference for comparison, not a localization input to the 3DGS method.</p>
-        <figure class="localization-demo">
-          <img src="website_images/global_supervisor_run.gif" alt="Ground-truth reference run in the simulated forest" loading="lazy" decoding="async">
-          <figcaption>Global supervisor reference</figcaption>
+        <h3 id="integration-title">Closed-loop 3DGS-corrected odometry</h3>
+        <p>The visual localization pipeline is integrated into the navigation loop. Wheel odometry propagates the pose between corrections, with a visual correction attempted every 50 simulation steps. Successful corrections update the pose estimate used for subsequent odometry and navigation.</p>
+        <figure class="localization-wide">
+          <img src="website_images/3dgs_loc_run.gif" alt="Closed-loop navigation with periodic 3DGS pose corrections" loading="lazy" decoding="async">
+          <figcaption>Navigation using 3DGS-corrected wheel odometry</figcaption>
         </figure>
-        <div class="localization-grid localization-pair">
-          <figure>
-            <img src="website_images/odometry_vid.gif" alt="Wheel odometry localization run" loading="lazy" decoding="async">
-            <figcaption>Wheel odometry</figcaption>
-          </figure>
-          <figure>
-            <img src="website_images/3dgs_loc_run.gif" alt="Wheel odometry with periodic Gaussian map corrections" loading="lazy" decoding="async">
-            <figcaption>3DGS-corrected odometry</figcaption>
-          </figure>
-        </div>
       </section>
 
-      <section class="story-section" aria-labelledby="limitations-title">
-        <h3 id="limitations-title">Limitations and future work</h3>
-        <p>Testing was limited to one simulated environment. The approach requires a prior map, reliable visual correspondences, and additional computation. Future work includes physical experiments in diverse environments, analyzing feature-matching failures, and comparing alternative matching and pose-estimation methods.</p>
+      <section class="story-section" aria-labelledby="results-title">
+        <h3 id="results-title">Results</h3>
+        <p>Over a 16 m lap, noisy odometry accumulated approximately 42 cm of position error. With periodic 3DGS corrections, position error remained below 2 cm throughout the plotted lap.</p>
+        <figure class="localization-wide">
+          <a href="website_images/position_error.png" target="_blank" rel="noopener noreferrer"><img src="website_images/position_error.png" alt="Position error over one lap: noisy odometry reaches about 42 cm, while corrected odometry remains below 2 cm" loading="lazy" width="1371" height="738"></a>
+        </figure>
+        <p>Over five laps, the corrected method took 772.9 seconds compared with 711.2 seconds for noisy odometry, an increase of approximately 8.7% in total completion time.</p>
+        <figure class="localization-wide">
+          <a href="website_images/completion_time.png" target="_blank" rel="noopener noreferrer"><img src="website_images/completion_time.png" alt="Five-lap completion times: ground truth 711.5 seconds, noisy odometry 711.2 seconds, and corrected odometry 772.9 seconds including localization overhead" loading="lazy" width="1629" height="732"></a>
+        </figure>
       </section>
     </article>
   </div>
